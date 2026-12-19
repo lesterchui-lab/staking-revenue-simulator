@@ -1,0 +1,34 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Staking revenue simulator | Lester Chui</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f3ed;color:#173c36;font:16px/1.5 system-ui}main{max-width:890px;margin:auto;padding:6vh 5%}small{font-weight:700;letter-spacing:2px;color:#206856}h1{font:normal clamp(36px,6vw,58px)/1.1 Georgia;margin:20px 0}section{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:22px;margin:32px 0}label{font-weight:600;font-size:15px}output{display:block;font:normal 28px Georgia;margin:9px 0}input{width:100%;accent-color:#147d63}article{padding:7%;background:#103d36;color:#fff;border-radius:20px;overflow-wrap:anywhere}article small{color:#a7e4c4}strong{display:block;font-size:clamp(28px,6vw,52px);font-variant-numeric:tabular-nums}button{font:inherit;cursor:pointer;background:transparent;color:inherit;border:1px solid;padding:7px 14px;border-radius:20px;margin-top:12px}footer{margin-top:24px;font-size:14px}p{margin:10px 0}
+</style>
+<main><small>LESTER CHUI &nbsp; / &nbsp; COMMERCIAL MODEL</small>
+<h1>Staking revenue simulator</h1>
+<p>How much stake would you need to offset a fee cut? Start with a $100M balance and compare your terms with a $400,000 annual baseline.</p>
+<section>
+<label>Staked assets (USD millions)<output id="a"></output><input type="range" min="0" max="500" value="100" id="stake"></label>
+<label>Annual reward rate<output id="b"></output><input type="range" min="0" max="15" step=".1" value="4" id="rate"></label>
+<label>Provider fee on rewards<output id="c"></output><input type="range" min="0" max="25" step=".5" value="10" id="fee"></label>
+</section>
+<article aria-live="polite"><small>ANNUALIZED PROVIDER REVENUE</small><strong id="revenue"></strong><p id="details"></p><p id="target"></p><button id="cut">Try an 8% fee</button> <button id="reset">Reset</button></article>
+<footer>Illustrative figures only. The model holds asset prices and balances constant and excludes operating costs, compounding and penalties.</footer></main>
+<script>
+const el = id => document.getElementById(id)
+const money = x => x.toLocaleString('en-US',{style:'currency',currency:'USD',maximumFractionDigits:0})
+function update(){
+  const [stake,rate,fee] = ['stake','rate','fee'].map(k=>Number(el(k).value))
+  const rewards = stake * 1000000 * rate / 100
+  const sales = rewards * fee / 100
+  el('a').textContent = '$'+stake+'M'
+  el('b').textContent = rate+'%'
+  el('c').textContent = fee+'%'
+  el('revenue').textContent = money(sales)
+  el('details').textContent = money(rewards)+' annual rewards × '+fee+'% fee. '+money(sales-400000)+' vs. baseline.'
+  el('target').textContent = rate*fee ? 'Stake needed to match baseline at these terms: '+money(400000*10000/(rate*fee))+'.' : 'A zero rate or fee puts the baseline out of reach.'
+}
+document.addEventListener('input',update)
+el('cut').onclick = () => {el('fee').value=8;update()}
+el('reset').onclick = () => {el('stake').value=100;el('rate').value=4;el('fee').value=10;update()}
+update()
+</script></html>
